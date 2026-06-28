@@ -1,0 +1,149 @@
+MEMORYKEPT — DEMO SCRIPT
+A spoken narration for the live project demonstration.
+Approximate total time: 3 minutes 45 seconds.
+================================================================================
+
+
+[0:00 — HOOK]
+
+How many times have you forgotten a friend's birthday? Or given a generic gift
+when you knew — if you'd only remembered — exactly what would have made them
+feel truly seen? We all have relationships that matter deeply to us, but life
+moves fast, and our memories aren't perfect.
+
+MemoryKept fixes that. It's an AI-powered relationship memory companion that
+remembers the texture of your friendships — the inside jokes, the milestone
+dates, the things that light people up — and then helps you act on that
+knowledge in the most personal way possible.
+
+
+[0:20 — WHAT IT IS]
+
+MemoryKept is a Concierge Agent built on Google's Agent Development Kit.
+It runs a multi-agent workflow that tracks contact profiles, stores shared
+memories, and then generates bespoke gift experiences and custom interactive
+cards — all tailored specifically to each person in your life.
+
+I built this for the ADK Hackathon on Track 3: Concierge Agents. Every piece
+of it — the workflow graph, the MCP server, the security layer — was built
+from scratch using ADK 2.0.
+
+
+[0:40 — SHOW THE BANNER]
+
+(show assets/cover_page_banner.png)
+
+"Remember What Matters. Give What Feels Personal."
+
+That's the promise. MemoryKept handles three things: intelligent memory
+tracking, deeply personalized gift and card creation, and secure-by-design
+data handling — all without leaving your machine.
+
+
+[1:00 — ARCHITECTURE]
+
+(show assets/architecture_diagram.png)
+
+Let me walk you through how the workflow actually runs.
+
+Every user message first hits the Security Checkpoint node. This is where PII
+gets scrubbed — emails and phone numbers are redacted before they touch any
+agent — and where prompt injection keywords like "ignore all previous" or
+"jailbreak" are detected and blocked. There's also a domain-specific harassment
+filter that prevents MemoryKept from being used for stalking or bullying.
+
+(pause)
+
+If the input passes, it flows to the Run Orchestrator node — that's the master
+coordinator agent. The orchestrator delegates work to two specialized sub-agents
+using AgentTool. The Profile Tracker agent reads and writes contact data using
+the MCP server tools: get_contact_profile, create_or_update_contact,
+log_relationship_memory, and list_contacts. The Creative Designer agent then
+takes that profile data and generates the actual personalized gift concept or
+digital card, saving the final draft using the save_draft_design MCP tool.
+
+(pause)
+
+After the orchestrator completes its proposal, the workflow pauses at the
+Human Approval node. You see the full proposal and decide: approve it, or give
+feedback to refine it. If you request changes, the revision feedback is stored
+in shared state and the orchestrator reruns with your feedback baked in. When
+you're satisfied, the finalize_output node delivers the approved proposal with
+a polished format.
+
+
+[2:00 — LIVE DEMO]
+
+(switch to playground at localhost:18081)
+
+Let me show you three real scenarios.
+
+First, something simple. I'm going to ask it to show me all my contacts and
+then pull up a specific profile.
+
+I'll type: "List all my contacts, then show me the full profile for Sarah."
+
+(pause — run the query in the playground)
+
+The profile_tracker agent is called via the MCP server, which reads the JSON
+files from disk. You can see it returns the contact's birthday, their interests,
+budget, and any memories we've logged.
+
+(pause)
+
+Now let's try the main workflow. I'll log a memory for Alex and plan a birthday.
+
+I'll type: "Log this memory for Alex: 'We stayed up till 3am talking about
+space exploration at my rooftop party last summer.' Then plan a unique birthday
+experience for Alex — birthday June 30th, budget $80, interests: astronomy,
+cooking, indie music."
+
+(pause — let it run)
+
+Watch the flow. First the memory gets logged. Then the orchestrator picks up
+Alex's profile, passes it to the creative designer, and generates a personalized
+plan — maybe a rooftop stargazing kit paired with a homemade astronomy-themed
+dinner kit and indie vinyl recommendations, all under $80.
+
+Then the workflow pauses here — the Human Approval node fires and asks you to
+review. You have full control before anything gets finalized.
+
+(pause)
+
+Let's say I want a change. I'll reply: "I'd like the card to emphasize the
+rooftop memory more and add a stargazing kit gift idea."
+
+(pause)
+
+The revision_feedback goes into shared state. The orchestrator reruns with that
+feedback. The creative designer updates the draft and we get a refined proposal.
+When I approve it, finalize_output wraps it up with the MemoryKept approval
+stamp.
+
+
+[3:00 — SECURITY AND MCP]
+
+The security checkpoint catches real threats without slowing down normal use.
+In testing, prompt injection keywords triggered a CRITICAL audit log entry and
+an immediate block — zero LLM calls made, zero context leaked.
+
+The MCP server is pure stdio — no port, no auth config, just a Python subprocess
+that ADK manages automatically. Five tools give the agents everything they need
+to read, write, and persist relationship data safely on disk.
+
+
+[3:30 — IMPACT AND CLOSE]
+
+The people who benefit from MemoryKept are the people who care deeply about
+their relationships but live busy lives: the friend who always means to send
+something special but runs out of time, the caregiver managing connections for
+an aging parent, anyone who wants to show up for the people they love in ways
+that actually feel personal.
+
+MemoryKept isn't a reminder app. It's a relationship intelligence system.
+And it remembers what matters — so you never have to forget again.
+
+(end)
+
+================================================================================
+End of demo script.
